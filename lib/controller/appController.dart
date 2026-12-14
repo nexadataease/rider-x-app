@@ -1,10 +1,11 @@
 
 import 'package:dipsatch/constant/colors.dart';
+import 'package:dipsatch/services/tokenServie.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class AppController extends GetxController {
-  //final TokenService _tokenService = TokenService();
+  final TokenService _tokenService = TokenService();
 
   var token = ''.obs;
   var isDark = false.obs;
@@ -69,13 +70,13 @@ class AppController extends GetxController {
   var errMsg = ''.obs;
   var shouldCallDashboardApi = true.obs;
 
-  // Future<void> loadToken() async {
-  //   final savedToken = await _tokenService.getToken();
+  Future<void> loadToken() async {
+    final savedToken = await _tokenService.getToken();
 
-  //   if (savedToken != null) {
-  //     token.value = savedToken;
-  //   }
-  // }
+    if (savedToken != null) {
+      token.value = savedToken;
+    }
+  }
 
   void changeTheme() {
     if (isDark.value) {

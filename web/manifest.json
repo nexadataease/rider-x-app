@@ -1,6 +1,6 @@
 {
-    "name": "dipsatch",
-    "short_name": "dipsatch",
+    "name": "Dispatch",
+    "short_name": "Dispatch",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

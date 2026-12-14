@@ -31,6 +31,14 @@
 
   <title>dipsatch</title>
   <link rel="manifest" href="manifest.json">
+  <script src="config.js"></script>
+<script>
+  // Loads Google Maps JS with the key from config.js (kept out of git).
+  document.write(
+    '<script src="https://maps.googleapis.com/maps/api/js?key=' +
+    (window.GOOGLE_MAPS_WEB_KEY || '') + '"><\/script>'
+  );
+</script>
 </head>
 <body>
   <!--

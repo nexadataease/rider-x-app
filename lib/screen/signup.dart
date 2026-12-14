@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:dipsatch/models/user_role.dart';
+import 'package:dipsatch/screen/dashboard/dashboard_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({Key? key}) : super(key: key);
@@ -26,6 +28,7 @@ class _SignupScreenState extends State<SignupScreen> {
   TextEditingController passController = TextEditingController();
   TextEditingController confirmPassController = TextEditingController();
   TextEditingController profileController = TextEditingController();
+  final selectedRole = Rxn<UserRole>();
 
   var fNameError = ''.obs;
   var phoneError = ''.obs;
@@ -176,9 +179,11 @@ class _SignupScreenState extends State<SignupScreen> {
                       textController: phoneController,
                       hasHeader: true,
                     ),
-                    
+                                          const SizedBox(height: 6),
+                    _buildRoleDropdown(),
 
                     const SizedBox(height: 6),
+
 
                     InputFieldPassword(
                       headerText: "Password",
@@ -262,7 +267,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     _gradientButton(
                       label: "Create Account",
                       loading: appController.registerLoader.value,
-                      onTap: (){},
+                      onTap: () => _submit(),
                     ),
                     const SizedBox(height: 18),
 
@@ -290,6 +295,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   fontFamily: "sfpro",
+                                  
                                   height: 1.40),
                             ),
                           ],
@@ -307,6 +313,91 @@ class _SignupScreenState extends State<SignupScreen> {
     );
   }
 
+Widget _buildRoleDropdown() {
+  OutlineInputBorder border([Color? c]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: c == null ? BorderSide.none : BorderSide(color: c, width: 1.5),
+      );
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        "Join as",
+        style: TextStyle(
+          color: headingColor.value,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          fontFamily: "sfpro",
+        ),
+      ),
+      const SizedBox(height: 8),
+      DropdownButtonFormField<UserRole>(
+        value: selectedRole.value,
+        isExpanded: true,
+        icon: const Icon(Icons.keyboard_arrow_down_rounded),
+        dropdownColor: cardColor.value,
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: inputFieldBackgroundColor.value,
+          hintText: "Select account type",
+          hintStyle: TextStyle(color: placeholderColor, fontSize: 14),
+          prefixIcon: Icon(Icons.badge_outlined, color: placeholderColor),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          border: border(),
+          enabledBorder: border(),
+          focusedBorder: border(primaryColor.value),
+        ),
+        items: UserRole.values
+            .map((r) => DropdownMenuItem<UserRole>(
+                  value: r,
+                  child: Text(
+                    r.label,
+                    style: TextStyle(color: headingColor.value, fontSize: 14),
+                  ),
+                ))
+            .toList(),
+        onChanged: (r) => selectedRole.value = r,
+      ),
+    ],
+  );
+}
+
+void _warn(String msg) =>
+    Get.snackbar('Check your details', msg, snackPosition: SnackPosition.BOTTOM);
+
+void _submit() {
+  final name = fNameController.text.trim();
+  final email = emailController.text.trim();
+  final phone = phoneController.text.trim();
+  final role = selectedRole.value;
+
+  if (name.isEmpty) return _warn('Enter your full name.');
+  if (!GetUtils.isEmail(email)) return _warn('Enter a valid email address.');
+  if (phone.length < 10) return _warn('Enter a valid phone number.');
+  if (role == null) {
+    return _warn('Select whether you are a customer, rider or truck driver.');
+  }
+  if (passController.text.length < 6) {
+    return _warn('Password must be at least 6 characters.');
+  }
+  if (passController.text != confirmPassController.text) {
+    return _warn('Passwords do not match.');
+  }
+  if (!checkBox.value) return _warn('Please accept the Terms & Conditions.');
+
+  // TODO: call your backend here, e.g.
+  // POST /auth/register { fullName, email, phone, password, role: role.apiValue }
+  // and only continue on success. Validate the role on the server too.
+
+  appController.userName.value = name;
+  appController.email.value = email;
+  appController.phone.value = phone;
+  appController.acctType.value = role.apiValue;
+
+  Get.offAll(() => const DashboardScreen());
+}
   Widget _gradientButton({
     required String label,
     required bool loading,

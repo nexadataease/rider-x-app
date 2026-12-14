@@ -1,12 +1,18 @@
 // ignore_for_file: deprecated_member_use, use_super_parameters, use_build_context_synchronously, strict_top_level_inference, strict_top_level_inference, duplicate_ignore
 
+import 'package:dipsatch/assistant/assistant.dart';
 import 'package:dipsatch/constant/colors.dart';
 import 'package:dipsatch/controller/appController.dart';
+import 'package:dipsatch/screen/dashboard/dashboard_screen.dart';
 import 'package:dipsatch/screen/signup.dart';
+import 'package:dipsatch/services/utilservice.dart';
 import 'package:dipsatch/widgets/inputField.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:dipsatch/models/user_role.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -24,6 +30,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   var emailErr = ''.obs;
   // ignore: unused_field
+    late final RiderXApi _riderXApi = RiderXApi();
+
 
   @override
   void initState() {
@@ -169,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    onPressed: (){},
+                    onPressed: () => verifyFields(),
                     child: _isLoading
                         ? const SizedBox(
                             height: 22,
@@ -236,5 +244,55 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  
+   verifyFields() async {
+    if (emailController.text.trim() == '') {
+      emailErr.value = 'Please enter your email.';
+    } else if (UtilService().isEmail(emailController.text) == false) {
+      emailErr.value = 'Invalid Email.';
+    } else if (passController.text.trim() == '') {
+      passErr.value = 'Please enter your password.';
+    } else {
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        appController.loginLoader.value = true;
+   final data = await _riderXApi.login(
+    emailController.text.trim(), passController.text.trim());
+
+    final user = Map<String, dynamic>.from(data['user'] ?? {});
+final role = UserRoleX.fromBackend(
+  user['role']?.toString(),
+  user['vehicleType']?.toString(),
+);
+
+appController.token.value = data['token'].toString();
+appController.userId.value = (user['id'] ?? '').toString();
+appController.userName.value = (user['name'] ?? '').toString();
+appController.acctType.value = role.apiValue;
+
+final prefs = await SharedPreferences.getInstance();
+await prefs.setString('token', appController.token.value);
+await prefs.setString('userId', appController.userId.value);
+await prefs.setString('userName', appController.userName.value);
+await prefs.setString('acctType', appController.acctType.value);
+
+
+        Get.offAll(() => DashboardScreen());
+      } catch (e) {
+        Get.snackbar("Login Failed", e.toString().replaceAll("Exception: ", ""),
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.redAccent,
+            colorText: Colors.white);
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+          appController.loginLoader.value = false;
+        }
+      }
+    }
+  }
 }

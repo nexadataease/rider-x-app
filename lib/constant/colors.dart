@@ -26,7 +26,7 @@ var bSheetbtnColor = const Color(0x0DF9895E).withOpacity(0.10);
 var appBgGradient = const LinearGradient(
   begin: Alignment(0.0, 0.0),
   end: Alignment(0, -1),
-  colors: [Color.fromARGB(255, 231, 58, 70), Color.fromARGB(255, 64, 196, 236)],
+  colors: [Color.fromARGB(255, 231, 58, 70), Color.fromARGB(255, 231, 58, 70)],
 );
 
 ///////////history screen colors//////////////

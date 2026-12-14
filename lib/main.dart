@@ -1,6 +1,7 @@
 import 'package:dipsatch/controller/appController.dart';
 import 'package:dipsatch/controller/themeController.dart';
 import 'package:dipsatch/screen/splash_screen.dart';
+import 'package:dipsatch/services/utilservice.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
@@ -8,9 +9,11 @@ import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:get/get_navigation/src/routes/transitions_type.dart';
 import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
-void main() {
+void main() async{
   final appController = Get.put(AppController());
+  await appController.loadToken();
   runApp(const MyApp());
+  UtilService.getSavedData();
 }
 
 class MyApp extends StatelessWidget {
@@ -26,7 +29,7 @@ class MyApp extends StatelessWidget {
     return Obx(() {
       
       return GetMaterialApp(
-          title: 'Dispatch',
+          title: 'NexaRiderX',
           theme: ThemeData(),
           
           darkTheme: ThemeData.dark(),
